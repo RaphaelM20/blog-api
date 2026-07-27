@@ -1,0 +1,62 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  firstName String
+  lastName String
+  email String @unique
+  username String @unique
+  password String
+  isAuthor Boolean @default(false)
+  posts Post[]
+  comments Comment[]
+  likes Like []
+}
+
+model Post {
+  id Int @id @default(autoincrement())
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  title String
+  content String
+  isPublished Boolean @default(false)
+  createdAt DateTime @default(now())
+  comments Comment[]
+  likes Like[]
+}
+
+model Comment {
+  id Int @id @default(autoincrement())
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  post Post @relation(fields: [postId], references: [id])
+  postId Int 
+  content String
+  createdAt DateTime @default(now())
+  likes Like[]
+}
+
+model Like {
+  id Int @id @default(autoincrement())
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  post Post? @relation(fields: [postId], references: [id])
+  postId Int?
+  comment Comment? @relation(fields: [commentId], references: [id])
+  commentId Int?
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+}
