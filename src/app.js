@@ -11,7 +11,15 @@ const routes = require("./routes");
 const app = express();
 
 app.use(express.json());
-app.use(cors());
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "https://blog-author-top.netlify.app",
+      "https://blog-reader-top.netlify.app",
+    ],
+  }),
+);
 app.use(passport.initialize());
 
 //routes
